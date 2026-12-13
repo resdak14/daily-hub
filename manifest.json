@@ -1,0 +1,8 @@
+{
+  "name": "每日总控台 · Daily Hub",
+  "short_name": "每日总控",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020"
+}

@@ -1,0 +1,150 @@
+<!doctype html>
+<html data-mode="cloud" lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <title>每日总控台</title>
+  <link rel="icon" href="hub.ico">
+  <link rel="stylesheet" href="hub.css">
+  <link rel="manifest" href="manifest.json">
+  <script defer src="hub.js"></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="topbar">
+      <div class="top-inner">
+        <div class="top-brand">
+          <a href="#today" class="brand">每日总控台</a>
+          <span class="brand-sub">医工 · 雅思 · Dame Time</span>
+        </div>
+        <div class="top-actions">
+          <div class="actions" id="day-actions" hidden>
+            <button class="button primary" id="resync">更新清单</button>
+            <button class="button" data-dialog="task-dialog">新增任务</button>
+          </div>
+          <button type="button" class="icon-button" id="theme" aria-label="切换到浅色" title="切换到浅色">☀</button>
+          <button type="button" class="button small" id="lock" hidden>锁定</button>
+        </div>
+      </div>
+      <nav id="nav" aria-label="工作台">
+        <a href="#today" data-view="today" aria-current="page">今日总控</a>
+        <a href="#ielts" data-view="ielts">雅思面板</a>
+        <a href="#workout" data-view="workout">利拉德跟练</a>
+        <a href="#bci" data-view="bci">脑机接口</a>
+      </nav>
+    </header>
+    <section id="vault" class="glass vault" hidden>
+      <div class="eyebrow">私人工作台</div>
+      <h1>解锁每日总控台</h1>
+      <form id="unlock-form">
+        <label for="unlock-pass">访问口令</label>
+        <input id="unlock-pass" type="password" required autocomplete="current-password">
+        <label class="check"><input id="remember-pass" type="checkbox">在本机记住口令（iPad / 手机下次自动解锁）</label>
+        <button class="button primary">解锁</button>
+      </form>
+      <p id="unlock-status" role="status"></p>
+    </section>
+    <section id="today-view" class="view">
+      <section class="games-bar" id="games-card"><h2>NBA · 开拓者赛程</h2><div id="games"></div></section>
+      <div class="calendar-layout">
+        <section class="glass month" aria-labelledby="month-title">
+          <div class="month-toolbar">
+            <h1 id="month-title"></h1>
+            <div class="actions">
+              <button class="button" type="button" id="month-prev" aria-label="上个月">‹</button>
+              <button class="button" type="button" id="month-today">今天</button>
+              <button class="button" type="button" id="month-next" aria-label="下个月">›</button>
+            </div>
+          </div>
+          <div class="month-scroll">
+            <div class="month-weekdays" aria-hidden="true"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+            <div id="days" class="month-days" aria-label="月历日期"></div>
+          </div>
+        </section>
+        <section class="glass agenda" aria-labelledby="agenda-title">
+          <div class="section-top agenda-top">
+            <div><h1 id="agenda-title">日程安排</h1><p class="muted" id="day-meta"></p></div>
+            <div class="actions">
+              <button id="view-mode" class="button small" type="button">时间轴</button>
+              <button id="light-mode" class="button small">轻载模式</button>
+            </div>
+          </div>
+          <form id="journal-form" class="calendar-journal">
+            <label for="journal-text">当天记录</label>
+            <textarea id="journal-text" rows="4" maxlength="4000" placeholder="补记这天做了什么…"></textarea>
+            <div class="actions"><span id="journal-status" class="muted" role="status"></span><button class="button primary" id="journal-save" type="submit">保存记录</button></div>
+          </form>
+          <h2 class="calendar-subheading">待办</h2>
+          <div id="timeline"></div>
+        </section>
+      </div>
+      <div id="countdowns" class="countdowns"></div>
+      <div class="jumps" id="jumps" aria-label="阶段快速跳转"></div>
+        <aside class="sidebar" aria-label="日程辅助">
+          <section class="glass side-card" id="chat-card"><h2>聊天动态</h2><div id="chats"></div></section>
+          <section class="glass side-card" id="sync-card">
+            <div class="section-top"><h2>同步</h2><span class="mode" id="connection"></span></div>
+            <p id="sync-status"></p>
+            <div class="actions">
+              <button class="button small" id="push-icloud" hidden>同步到 iPhone</button>
+              <button class="button small" data-dialog="icloud-dialog">日历设置</button>
+              <button class="button small" data-dialog="cloud-dialog">iPad / 手机同步</button>
+            </div>
+          </section>
+        </aside>
+    </section>
+    <section id="panel-view" class="view glass panel" hidden>
+      <div class="section-top"><h1 id="panel-title"></h1><a class="button small" href="#today">返回日程</a></div>
+      <div id="panel-content"></div>
+    </section>
+  </main>
+  <dialog id="edit-slot" aria-labelledby="edit-heading">
+    <form id="edit-slot-form">
+      <h2 id="edit-heading">编辑任务</h2>
+      <label>任务标题<input id="edit-title" required maxlength="160" pattern=".*\S.*"></label>
+      <label>详情<textarea id="edit-detail" rows="6"></textarea></label>
+      <p id="edit-status" role="status"></p>
+      <div class="actions">
+        <button type="button" class="button" id="edit-reset">恢复原文</button>
+        <button type="button" class="button" data-close>取消</button>
+        <button class="button primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="task-dialog">
+    <form id="task-form">
+      <h2>新增作业或考试</h2>
+      <label>任务名称<input name="title" required maxlength="120"></label>
+      <label>截止日期<input name="due_date" type="date" required></label>
+      <label>每天投入（分钟）<input name="daily_min" type="number" min="5" max="600" value="60" required></label>
+      <label>备注<textarea name="note" maxlength="500"></textarea></label>
+      <div class="actions"><button type="button" class="button" data-close>取消</button><button class="button primary">加入排程</button></div>
+    </form>
+  </dialog>
+  <dialog id="icloud-dialog">
+    <form id="icloud-form">
+      <h2>iCloud 日历设置</h2>
+      <label>Apple 账户邮箱<input name="apple_id" type="email" required></label>
+      <label>App 专用密码<input name="app_password" type="password" autocomplete="off" placeholder="已配置时可留空"></label>
+      <label>写入子日历<input name="calendar_name" value="🎯 每日计划" required></label>
+      <label>提前提醒（分钟）<input name="alarm_minutes" type="number" min="0" max="120" value="10" required></label>
+      <div class="actions"><button type="button" class="button" data-close>取消</button><button class="button primary">保存日历设置</button></div>
+    </form>
+  </dialog>
+  <dialog id="cloud-dialog">
+    <form id="cloud-form">
+      <h2>iPad / 手机自动同步（离线可用 PWA）</h2>
+      <p>固定网址 <a id="pages-link" href="https://resdak14.github.io/daily-hub/" target="_blank" rel="noopener">resdak14.github.io/daily-hub</a></p>
+      <p>首次发布需登录一次 GitHub 授权。勾选下方“自动发布”后，电脑每次更新排程/记录会自动推送；iPad Safari 打开后点「添加到主屏幕」，联网自动更新、教室断网也能离线看讲义与打钩，无需每天传文件。</p>
+      <label>访问口令<input name="passcode" type="password" minlength="16" autocomplete="new-password"></label>
+      <div class="actions"><button type="button" class="button small" id="show-passcode">查看已保存口令</button><button type="button" class="button small" id="generate-passcode">生成新口令</button></div>
+      <p id="cloud-hint">至少 16 个字符。iPad / 手机打开固定网址时用同一个口令解锁（可勾选记住本机口令）。</p>
+      <label class="check"><input name="auto" type="checkbox">更新排程或记录时自动推送到固定网址</label>
+      <p id="cloud-status" role="status"></p>
+      <div class="actions"><button type="button" class="button" data-close>关闭</button><button type="submit" class="button" value="build">仅生成</button><button type="submit" class="button primary" value="publish">发布到固定网址</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
