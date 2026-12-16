@@ -105,7 +105,8 @@
     const milestones = [
       [data.default_active_date, "近期聚焦"],
       ["2026-12-14", "互联网医疗 12/14"],
-      ["2026-12-22", "脑机接口 12/22"],
+      ["2026-12-23", "互联网医疗考 12/23"],
+      ["2026-12-24", "脑机接口 12/24"],
       ["2027-01-06", "寒假冲雅 01/06"],
       ["2027-01-11", "全真模考 01/11"],
       ["2027-01-23", "雅思首考 01/23"]
@@ -210,7 +211,7 @@
     const heading = block.subject === "bci" && block.subtitle?.match(/^【([^】]+)】/);
     const title = shortTitle(heading ? "脑机接口 · " + heading[1] : block.title);
     if (block.subject === "dec21_exam" && title === "互联网医疗") {
-      return { title, detail: "12 月 21 日开卷考试" };
+      return { title, detail: "12 月 23 日开卷考试" };
     }
     const full = !["bci", "dec21_exam"].includes(block.subject) && title !== block.title && block.title;
     return { title, detail: [full, heading ? block.subtitle.slice(heading[0].length) : block.subtitle, block.detail].filter(Boolean).join("\n") };
